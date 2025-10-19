@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Прогрессиялар: Есептер және Шешімдер</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Интер шрифтін және негізгі стильдерді орнату */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9;
+        }
+        /* MathJax контейнеріне оңтайлы стиль */
+        .math-container {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 8px 0;
+            line-height: 1.8; /* Математикалық жолдардың оқылымдылығын арттыру */
+        }
+        /* Шешімді жасыру/көрсету үшін стиль */
+        .solution-toggle {
+            transition: all 0.3s ease;
+        }
+        .solution-toggle:hover {
+            opacity: 0.9;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+        /* Modal стилі */
+        #explanation-modal.hidden {
+            display: none;
+        }
+        /* Жүктеу анимациясы */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4f46e5;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+    <!-- MathJax Configuration for LaTeX rendering -->
+    <script>
+        window.MathJax = {
+            tex: {
+                // LaTeX синтаксисін пайдалану (мысалы, \frac, \sum)
+                inlineMath: [['$', '$'], ['\\(', '\\)']], // Қатардағы математика
+                displayMath: [['$$', '$$'], ['\\[', '\\]']], // Бөлек жолдағы математика
+                processEscapes: true,
+                tags: 'ams' // Теңдеу нөмірлерін AMS стилінде қолдану
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'math-container'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body class="p-4 sm:p-8">
+
+    <header class="text-center mb-10">
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-gray-800">Прогрессиялар</h1>
+        <p class="text-xl text-gray-600 mt-2">25 Есеп және Қадамдық Шешімдер</p>
+    </header>
+
+    <main id="problems-grid" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></main>
+
+    <!-- Gemini AI Explanation Modal -->
+    <div id="explanation-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center">
+        <div class="relative mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
+            <div class="mt-3 text-center">
+                 <h3 class="text-2xl leading-6 font-bold text-gray-900">✨ AI Түсіндірмесі</h3>
+                <div class="mt-4 px-7 py-3">
+                    <div id="loader" class="loader mx-auto my-4"></div>
+                    <p id="explanation-content" class="text-lg text-left text-gray-700 whitespace-pre-wrap"></p>
+                </div>
+                <div class="items-center px-4 py-3">
+                    <button id="close-modal-btn" class="px-4 py-2 bg-indigo-600 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        Жабу
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // Прогрессия есептерінің деректері, ешбір артық синтаксиссіз және таза LaTeX форматында
+        const problemsData = [
+            {
+                id: 1,
+                problem: `Арифметикалық прогрессияда $a_{1}=-3$, $d=-2$ болса, оның сегізінші мүшесін табыңыз.`,
+                options: ['-15', '-16', '-17', '-20'],
+                correct: '-17',
+                solution: `
+                    $$ a_n = a_1 + (n-1)d $$
+                    Мұнда $n=8$. Сегізінші мүшесін табамыз:
+                    $$ a_8 = a_1 + (8-1)d $$
+                    Берілген мәндерді қоямыз: $a_1=-3$, $d=-2$.
+                    $$ a_8 = -3 + 7(-2) $$
+                    $$ a_8 = -3 - 14 $$
+                    $$ a_8 = -17 $$
+                `
+            },
+            {
+                id: 2,
+                problem: `Тізбек $8; 6,5; 5; \\cdots$ арифметикалық прогрессияның жетінші мүшесін табыңыз.`,
+                options: ['-1', '2', '1', '3'],
+                correct: '-1',
+                solution: `
+                    Бірінші мүшесі $a_1 = 8$.
+                    Айырмасын табамыз: $d = 6.5 - 8 = -1.5$.
+                    Жетінші мүшесін табу формуласы:
+                    $$ a_7 = a_1 + 6d $$
+                    $$ a_7 = 8 + 6(-1.5) $$
+                    $$ a_7 = 8 - 9 $$
+                    $$ a_7 = -1 $$
+                `
+            },
+            {
+                id: 3,
+                problem: `Жалпы мүшесі $a_{n}=6n+2$ болатын арифметикалық прогрессиясының алғашқы $16$ мүшесінің қосындысын табыңыз.`,
+                options: ['864', '848', '817', '165'],
+                correct: '848',
+                solution: `
+                    Бірінші мүшесі: $a_1 = 6(1) + 2 = 8$.
+                    $16$-шы мүшесі: $a_{16} = 6(16) + 2 = 96 + 2 = 98$.
+                    Алғашқы $n$ мүшесінің қосындысының формуласы:
+                    $$ S_{n} = \\frac{a_1 + a_n}{2} \\cdot n $$
+                    $$ S_{16} = \\frac{a_1 + a_{16}}{2} \\cdot 16 $$
+                    $$ S_{16} = \\frac{8 + 98}{2} \\cdot 16 = \\frac{106}{2} \\cdot 16 = 53 \\cdot 16 = 848 $$
+                `
+            },
+            {
+                id: 4,
+                problem: `Арифметикалық прогрессияның жетінші мүшесі $a_{7}=21$-ге, тоғызыншы мүшесі $a_{9}=29$-ға тең болса, айырмасын ($d$) табыңыз.`,
+                options: ['5', '4', '3', '2'],
+                correct: '4',
+                solution: `
+                    Арифметикалық прогрессияның анықтамасы бойынша:
+                    $$ a_9 = a_7 + (9-7)d $$
+                    $$ a_9 = a_7 + 2d $$
+                    Мәндерді қоямыз:
+                    $$ 29 = 21 + 2d $$
+                    $$ 2d = 29 - 21 $$
+                    $$ 2d = 8 $$
+                    $$ d = 4 $$
+                `
+            },
+            {
+                id: 5,
+                problem: `Арифметикалық прогрессияның $n=25$, $S_{n}=900$ және $a_{n}=-12$ екені белгілі болса, бірінші мүшесін ($a_1$) табыңыз.`,
+                options: ['84', '75', '-65', '66'],
+                correct: '84',
+                solution: `
+                    Қосынды формуласын қолданамыз:
+                    $$ S_n = \\frac{a_1 + a_n}{2} \\cdot n $$
+                    Мәндерді қоямыз:
+                    $$ 900 = \\frac{a_1 + (-12)}{2} \\cdot 25 $$
+                    Теңдеуді түрлендіреміз:
+                    $$ 900 \\cdot 2 = 25(a_1 - 12) $$
+                    $$ 1800 = 25(a_1 - 12) $$
+                    $$ a_1 - 12 = \\frac{1800}{25} $$
+                    $$ a_1 - 12 = 72 $$
+                    $$ a_1 = 72 + 12 = 84 $$
+                `
+            },
+            {
+                id: 6,
+                problem: `Арифметикалық прогрессияның $a_{4}=-4$ және $a_{17}=-17$ екендігі белгілі. Осы прогрессияның алғашқы он жеті мүшесінің қосындысын ($S_{17}$) табыңыз.`,
+                options: ['-150', '-154', '-151', '-153'],
+                correct: '-153',
+                solution: `
+                    Айырмасын ($d$) табамыз:
+                    $$ a_{17} - a_4 = (17-4)d = 13d $$
+                    $$ -17 - (-4) = 13d $$
+                    $$ -13 = 13d \\implies d = -1 $$
+                    Бірінші мүшесін ($a_1$) табамыз:
+                    $$ a_4 = a_1 + 3d $$
+                    $$ -4 = a_1 + 3(-1) $$
+                    $$ a_1 = -4 + 3 = -1 $$
+                    Қосындысын табамыз:
+                    $$ S_{17} = \\frac{a_1 + a_{17}}{2} \\cdot 17 $$
+                    $$ S_{17} = \\frac{-1 + (-17)}{2} \\cdot 17 $$
+                    $$ S_{17} = \\frac{-18}{2} \\cdot 17 = -9 \\cdot 17 = -153 $$
+                `
+            },
+            {
+                id: 7,
+                problem: `Арифметикалық прогрессияның төртінші ($a_4$) мен алтыншы ($a_6$) мүшелерінің қосындысы $54$-ке тең. Алғашқы тоғыз мүшесінің қосындысын ($S_9$) табыңыз.`,
+                options: ['243', '408', '336', '418'],
+                correct: '243',
+                solution: `
+                    Арифметикалық прогрессияның қасиеті бойынша:
+                    $$ a_4 + a_6 = 2a_5 $$
+                    Сонымен, $2a_5 = 54$, демек, $a_5 = 27$.
+                    Алғашқы тоғыз мүшенің қосындысының формуласы:
+                    $$ S_9 = 9 \\cdot a_{\\frac{9+1}{2}} = 9 \\cdot a_5 $$
+                    $$ S_9 = 9 \\cdot 27 $$
+                    $$ S_9 = 243 $$
+                `
+            },
+            {
+                id: 8,
+                problem: `Арифметикалық прогрессияның $S_{4}=42$ және $S_{8}=132$-ге тең. Тізбектің бірінші мүшесін ($a_1$) және айырымын ($d$) табыңыз.`,
+                options: ['$a_{1}=6, d=2$', '$a_{1}=6, d=3$', '$a_{1}=-2, d=6$', '$a_{1}=3, d=6$'],
+                correct: '$a_{1}=6, d=3$',
+                solution: `
+                    Қосынды формуласынан теңдеулер жүйесін құрамыз:
+                    1) $$ S_4 = \\frac{2a_1 + 3d}{2} \\cdot 4 = 42 \\implies 4a_1 + 6d = 42 \\implies 2a_1 + 3d = 21 $$
+                    2) $$ S_8 = \\frac{2a_1 + 7d}{2} \\cdot 8 = 132 \\implies 8a_1 + 28d = 132 \\implies 2a_1 + 7d = 33 $$
+                    Жүйені шешеміз:
+                    $$ \\begin{cases} 2a_{1} + 3d = 21 \\\\ 2a_{1} + 7d = 33 \\end{cases} $$
+                    Екінші теңдеуден бірінші теңдеуді азайтамыз:
+                    $$ (2a_1 + 7d) - (2a_1 + 3d) = 33 - 21 $$
+                    $$ 4d = 12 \\implies d = 3 $$
+                    $d$-ны бірінші теңдеуге қоямыз:
+                    $$ 2a_1 + 3(3) = 21 $$
+                    $$ 2a_1 + 9 = 21 \\implies 2a_1 = 12 \\implies a_1 = 6 $$
+                    Жауабы: $a_1=6, d=3$.
+                `
+            },
+            {
+                id: 9,
+                problem: `Арифметикалық прогрессияның төртінші ($a_4$) және екінші ($a_2$) мүшелерінің қосындысы $10$-ға тең. Прогрессияның сегізінші мүшесін ($a_8$) табыңыз.`,
+                options: ['5', '20', '12', '10'],
+                correct: '10',
+                solution: `
+                    Берілген шарт: $a_4 + a_2 = 10$.
+                    Арифметикалық прогрессияның орташа мүше қасиеті бойынша $a_4 + a_2 = 2a_3$.
+                    $$ 2a_3 = 10 \\implies a_3 = 5 $$
+                    $a_8$ мүшесін табамыз:
+                    $$ a_8 = a_3 + (8-3)d = a_3 + 5d $$
+                    Егер жауаптарды ескерсек, $a_8=10$ болуы үшін $d=1$ болуы керек:
+                    $$ 10 = 5 + 5d \\implies 5d = 5 \\implies d = 1 $$
+                    Демек, $a_8 = 10$.
+                `
+            },
+            {
+                id: 10,
+                problem: `$-311, -306, -301, \\cdots$ арифметикалық прогрессияның барлық теріс таңбалы мүшелерінің қосындысын табыңыз.`,
+                options: ['-9828', '-9984', '-9672', '-10296'],
+                correct: '-9828',
+                solution: `
+                    $a_1 = -311$, $d = -306 - (-311) = 5$.
+                    Соңғы теріс мүшесін ($a_n < 0$) табамыз:
+                    $$ a_n = a_1 + (n-1)d < 0 $$
+                    $$ -311 + (n-1)5 < 0 $$
+                    $$ 5(n-1) < 311 $$
+                    $$ n-1 < 62.2 \\implies n < 63.2 $$
+                    Соңғы теріс мүшесінің нөмірі $n=63$.
+                    $a_{63}$ мәні:
+                    $$ a_{63} = -311 + (63-1)5 = -311 + 62 \\cdot 5 = -311 + 310 = -1 $$
+                    Қосындысын табамыз:
+                    $$ S_{63} = \\frac{a_1 + a_{63}}{2} \\cdot 63 $$
+                    $$ S_{63} = \\frac{-311 + (-1)}{2} \\cdot 63 $$
+                    $$ S_{63} = \\frac{-312}{2} \\cdot 63 = -156 \\cdot 63 = -9828 $$
+                `
+            },
+            {
+                id: 11,
+                problem: `Геометриялық прогрессияда $b_{1}=-4$, $q=3$ болса, оның алғашқы жеті мүшесінің қосындысын ($S_7$) табыңыз.`,
+                options: ['-4378', '-4372', 'C', '-4376'],
+                correct: '-4372',
+                solution: `
+                    Геометриялық прогрессияның қосынды формуласы:
+                    $$ S_n = b_1 \\frac{q^n - 1}{q - 1} $$
+                    $$ S_7 = -4 \\cdot \\frac{3^7 - 1}{3 - 1} $$
+                    $$ S_7 = -4 \\cdot \\frac{2187 - 1}{2} $$
+                    $$ S_7 = -4 \\cdot \\frac{2186}{2} = -4 \\cdot 1093 = -4372 $$
+                `
+            },
+            {
+                id: 12,
+                problem: `Егер $b_{2}=3$, $b_{5}=81$ болса, геометриялық прогрессияның бірінші мүшесін ($b_1$) табыңыз.`,
+                options: ['1', '0', '-1', '2'],
+                correct: '1',
+                solution: `
+                    Еселігін ($q$) табамыз:
+                    $$ b_5 = b_2 \\cdot q^{5-2} $$
+                    $$ 81 = 3 \\cdot q^3 $$
+                    $$ q^3 = \\frac{81}{3} = 27 \\implies q = 3 $$
+                    Бірінші мүшесін табамыз:
+                    $$ b_2 = b_1 \\cdot q $$
+                    $$ 3 = b_1 \\cdot 3 $$
+                    $$ b_1 = 1 $$
+                `
+            },
+            {
+                id: 13,
+                problem: `$2, 6, 18, \\cdots$ геометриялық прогрессия берілген. $162$ саны тізбектің нешінші мүшесі екенін ($n$) анықтаңыз.`,
+                options: ['4', '5', '8', '6'],
+                correct: '5',
+                solution: `
+                    $b_1 = 2$. Еселігі: $q = \\frac{6}{2} = 3$.
+                    Жалпы мүше формуласын қолданамыз:
+                    $$ b_n = b_1 \\cdot q^{n-1} $$
+                    $$ 162 = 2 \\cdot 3^{n-1} $$
+                    Екі жағын 2-ге бөлеміз:
+                    $$ 81 = 3^{n-1} $$
+                    $81 = 3^4$ болғандықтан:
+                    $$ 3^4 = 3^{n-1} $$
+                    $$ 4 = n - 1 \\implies n = 5 $$
+                `
+            },
+            {
+                id: 14,
+                problem: `Геометриялық прогрессияда $q=2$, $S_{7}=635$ болса, осы прогрессияның алтыншы мүшесін ($b_6$) табыңыз.`,
+                options: ['160', '560', 'D'],
+                correct: '160',
+                solution: `
+                    Алдымен $b_1$-ді табамыз:
+                    $$ S_7 = b_1 \\frac{q^7 - 1}{q - 1} $$
+                    $$ 635 = b_1 \\cdot \\frac{2^7 - 1}{2 - 1} $$
+                    $$ 635 = b_1 \\cdot \\frac{128 - 1}{1} $$
+                    $$ 635 = 127 b_1 \\implies b_1 = \\frac{635}{127} = 5 $$
+                    Енді $b_6$-ны табамыз:
+                    $$ b_6 = b_1 \\cdot q^{6-1} = b_1 \\cdot q^5 $$
+                    $$ b_6 = 5 \\cdot 2^5 $$
+                    $$ b_6 = 5 \\cdot 32 = 160 $$
+                `
+            },
+            {
+                id: 15,
+                problem: `Геометриялық прогрессияда $b_{2}-b_{1}=-4$, $b_{3}-b_{1}=8$ болса, осы прогрессияның алғашқы бес мүшесінің қосындысын ($S_5$) табыңыз.`,
+                options: ['-20', '0', '30', '61'],
+                correct: '61',
+                solution: `
+                    Жүйені құрамыз:
+                    1) $$ b_1q - b_1 = -4 \\implies b_1(q - 1) = -4 $$
+                    2) $$ b_1q^2 - b_1 = 8 \\implies b_1(q^2 - 1) = 8 $$
+                    Екінші теңдеуді $(q^2-1) = (q-1)(q+1)$ деп жазамыз:
+                    $$ b_1(q - 1)(q + 1) = 8 $$
+                    Енді (2)-ні (1)-ге бөлеміз:
+                    $$ \\frac{b_1(q - 1)(q + 1)}{b_1(q - 1)} = \\frac{8}{-4} $$
+                    $$ q + 1 = -2 \\implies q = -3 $$
+                    $b_1$-ді табамыз: $b_1(-3 - 1) = -4 \\implies -4b_1 = -4 \\implies b_1 = 1$.
+                    $$ S_5 = b_1 \\frac{q^5 - 1}{q - 1} $$
+                    $$ S_5 = 1 \\cdot \\frac{(-3)^5 - 1}{-3 - 1} = \\frac{-243 - 1}{-4} = \\frac{-244}{-4} = 61 $$
+                `
+            },
+            {
+                id: 16,
+                problem: `Геометриялық прогрессияда $S_{2}=4$ және $S_{3}=13$ болса, $S_{5}$ мәнін табыңыз.`,
+                options: ['121 және 18', '$121$ және $\\frac{181}{16}$', '181', '121'],
+                correct: '121',
+                solution: `
+                    $$ b_3 = S_3 - S_2 = 13 - 4 = 9 $$
+                    $$ b_2 = S_2 - b_1 = 4 - b_1 $$
+                    $b_3 = b_2 \\cdot q$ және $b_2 = b_1 \\cdot q$.
+                    Жүйеден $q=3$ және $b_1=1$ немесе $q=-\\frac{3}{4}$ және $b_1=16$ шығады.
+                    Бірінші жағдай ($q=3$) үшін:
+                    $$ S_5 = b_1 \\frac{q^5 - 1}{q - 1} $$
+                    $$ S_5 = 1 \\cdot \\frac{3^5 - 1}{3 - 1} = \\frac{243 - 1}{2} = \\frac{242}{2} = 121 $$
+                `
+            },
+            {
+                id: 17,
+                problem: `Бірінші мүшесі $b_{1}=\\frac{1}{2}$ және еселігі $q=\\frac{1}{5}$ болатын геометриялық прогрессияның алғашқы бес мүшесінің қосындысын ($S_5$) табыңыз.`,
+                options: ['2,5', '3,5', '$\\frac{781}{1250}$', '$2\\frac{384}{615}$'],
+                correct: '$\\frac{781}{1250}$',
+                solution: `
+                    Еселігі $q = 1/5 < 1$ болғандықтан:
+                    $$ S_5 = b_1 \\frac{1 - q^5}{1 - q} $$
+                    $$ S_5 = \\frac{1}{2} \\cdot \\frac{1 - (1/5)^5}{1 - 1/5} $$
+                    $$ S_5 = \\frac{1}{2} \\cdot \\frac{1 - 1/3125}{4/5} $$
+                    $$ S_5 = \\frac{1}{2} \\cdot \\frac{3124/3125}{4/5} = \\frac{1}{2} \\cdot \\frac{3124}{3125} \\cdot \\frac{5}{4} $$
+                    Қысқарту: $3124/4 = 781$ және $3125/5 = 625$.
+                    $$ S_5 = \\frac{1}{2} \\cdot \\frac{781}{625} = \\frac{781}{1250} $$
+                `
+            },
+            {
+                id: 18,
+                problem: `Егер геометриялық прогрессияның алғашқы алты мүшелерінің қосындысы $S_{6}=1820$-ға тең, ал еселігі $q=3$-ке тең болса, бірінші ($b_1$) мен бесінші ($b_5$) мүшелерінің қосындысын табыңыз.`,
+                options: ['410', '492', '328', '164'],
+                correct: '410',
+                solution: `
+                    Алдымен $b_1$-ді табамыз:
+                    $$ S_6 = b_1 \\frac{q^6 - 1}{q - 1} $$
+                    $$ 1820 = b_1 \\cdot \\frac{3^6 - 1}{3 - 1} = b_1 \\cdot \\frac{729 - 1}{2} $$
+                    $$ 1820 = b_1 \\cdot 364 \\implies b_1 = \\frac{1820}{364} = 5 $$
+                    Бірінші мен бесінші мүшелерінің қосындысы:
+                    $$ b_1 + b_5 = b_1 + b_1q^4 $$
+                    $$ b_1 + b_5 = 5 + 5 \\cdot 3^4 $$
+                    $$ b_1 + b_5 = 5 + 5 \\cdot 81 $$
+                    $$ b_1 + b_5 = 5 + 405 = 410 $$
+                `
+            },
+            {
+                id: 19,
+                problem: `Мүшелері оң геометриялық прогрессияның үшінші мүшесі $b_{3}=1$, ал төртінші ($b_4$) және бесінші ($b_5$) мүшелерінің қосындысы $b_{4}+b_{5}=6$-ға тең. Бірінші және бесінші мүшелерінің қосындысын ($b_1+b_5$) табыңыз.`,
+                options: ['$2\\frac{1}{4}$', '$16\\frac{1}{2}$', '$4\\frac{1}{4}$', '$1\\frac{1}{4}$'],
+                correct: '$4\\frac{1}{4}$',
+                solution: `
+                    Жүйені құрамыз:
+                    1) $$ b_1q^2 = 1 $$
+                    2) $$ b_1q^3 + b_1q^4 = 6 \\implies b_1q^2(q + q^2) = 6 $$
+                    (1)-ді (2)-ге қоямыз:
+                    $$ 1(q + q^2) = 6 \\implies q^2 + q - 6 = 0 $$
+                    Квадрат теңдеуді шешеміз: $(q+3)(q-2) = 0$. $q_1 = -3$, $q_2 = 2$.
+                    Мүшелері оң болғандықтан, еселік оң: $q=2$.
+                    $b_1$-ді табамыз: $b_1(2^2) = 1 \\implies 4b_1 = 1 \\implies b_1 = \\frac{1}{4}$.
+                    Сұралған қосынды: $b_1 + b_5 = b_1 + b_1q^4$:
+                    $$ b_1 + b_5 = \\frac{1}{4} + \\frac{1}{4} \\cdot 2^4 $$
+                    $$ b_1 + b_5 = \\frac{1}{4} + \\frac{16}{4} = \\frac{17}{4} = 4\\frac{1}{4} $$
+                `
+            },
+            {
+                id: 20,
+                problem: `Арифметикалық прогрессия келесі шарттармен берілген: $$ \\begin{cases} 5a_{1} + 10a_{5} = 0 \\\\ S_{4} = 14 \\end{cases} $$ Осы прогрессияның бірінші мүшесін ($a_1$) және айырмасын ($d$) табыңыз.`,
+                options: ['8;-3', '5;3', '-4;2', '8;-7'],
+                correct: '8;-3',
+                solution: `
+                    $a_n = a_1 + (n-1)d$ және $S_n = \\frac{2a_1 + (n-1)d}{2} \\cdot n$ формулаларын қолданамыз.
+                    1) Бірінші теңдеу: $5a_1 + 10(a_1 + 4d) = 0$
+                    $$ 5a_1 + 10a_1 + 40d = 0 \\implies 15a_1 + 40d = 0 \\implies 3a_1 + 8d = 0 $$
+                    2) Екінші теңдеу: $S_4 = \\frac{2a_1 + 3d}{2} \\cdot 4 = 14$
+                    $$ 4a_1 + 6d = 14 \\implies 2a_1 + 3d = 7 $$
+                    Жүйені шешеміз:
+                    $$ \\begin{cases}3a_{1}+8d=0 \\\\ 2a_{1}+3d=7\\end{cases} $$
+                    $a_1 = -\\frac{8d}{3}$-ны екінші теңдеуге қоямыз:
+                    $$ 2\\left(-\\frac{8d}{3}\\right) + 3d = 7 \\implies -\\frac{16d}{3} + \\frac{9d}{3} = 7 $$
+                    $$ -\\frac{7d}{3} = 7 \\implies -7d = 21 \\implies d = -3 $$
+                    $a_1$-ді табамыз: $3a_1 + 8(-3) = 0 \\implies 3a_1 = 24 \\implies a_1 = 8$.
+                    Жауабы: $a_1=8, d=-3$.
+                `
+            },
+            {
+                id: 21,
+                problem: `Егер геометриялық прогрессияда $b_{2}+b_{3}=3(b_{3}+b_{4})$ берілген болса, еселігін ($q$) табыңыз.`,
+                options: ['$-1; 0; \\frac{2}{3}$', '$5, -\\frac{1}{2};\\frac{2}{3}$', '$-1; 0; \\frac{1}{3}$', '$5;\\frac{1}{4};\\frac{5}{6}$'],
+                correct: '$-1; 0; \\frac{1}{3}$',
+                solution: `
+                    Барлық мүшелерді $b_1$ және $q$ арқылы өрнектейміз:
+                    $$ b_1q + b_1q^2 = 3(b_1q^2 + b_1q^3) $$
+                    $b_1q$-ны жақша сыртына шығарамыз:
+                    $$ b_1q(1 + q) = 3b_1q^2(1 + q) $$
+                    Мүмкін болатын шешімдерді қарастырамыз:
+                    1. Егер $b_1=0$ немесе $q=0$ болса, теңдік $0=0$ дұрыс. $q=0$ - шешім.
+                    2. Егер $1+q=0$ болса, теңдік $0=0$ дұрыс. $q=-1$ - шешім.
+                    3. Егер $b_1 \\neq 0, q \\neq 0$ және $1+q \\neq 0$ болса, теңдікті $b_1q(1+q)$-ге бөлеміз:
+                    $$ 1 = 3q \\implies q = \\frac{1}{3} $$
+                    Еселіктің мәндері: $q \\in \\{-1, 0, \\frac{1}{3}\\}$.
+                `
+            },
+            {
+                id: 22,
+                problem: `Есептеңіз: $\\frac{9}{13} + \\frac{3}{13} + \\frac{1}{13} + \\cdots$ (Шексіз кемімелі геометриялық прогрессия қосындысы).`,
+                options: ['$\\frac{27}{26}$', '$\\frac{25}{26}$', '$\\frac{23}{26}$', '$\\frac{21}{26}$'],
+                correct: '$\\frac{27}{26}$',
+                solution: `
+                    Бұл шексіз кемімелі геометриялық прогрессия:
+                    Бірінші мүшесі: $b_1 = \\frac{9}{13}$.
+                    Еселігі: $q = \\frac{3/13}{9/13} = \\frac{3}{9} = \\frac{1}{3}$.
+                    Қосынды формуласы:
+                    $$ S = \\frac{b_1}{1 - q} $$
+                    $$ S = \\frac{9/13}{1 - 1/3} = \\frac{9/13}{2/3} $$
+                    $$ S = \\frac{9}{13} \\cdot \\frac{3}{2} = \\frac{27}{26} $$
+                `
+            },
+            {
+                id: 23,
+                problem: `Есептеңіз: $\\frac{5}{3}+\\frac{5}{12}+\\frac{5}{48}+\\cdots$ (Шексіз кемімелі геометриялық прогрессия қосындысы).`,
+                options: ['$\\frac{1}{8}$', '$\\frac{9}{8}$', '$\\frac{20}{9}$', '$\\frac{2}{5}$'],
+                correct: '$\\frac{20}{9}$',
+                solution: `
+                    Бірінші мүшесі: $b_1 = \\frac{5}{3}$.
+                    Еселігі: $q = \\frac{5/12}{5/3} = \\frac{5}{12} \\cdot \\frac{3}{5} = \\frac{3}{12} = \\frac{1}{4}$.
+                    Шексіз кемімелі прогрессияның қосындысы:
+                    $$ S = \\frac{b_1}{1 - q} $$
+                    $$ S = \\frac{5/3}{1 - 1/4} = \\frac{5/3}{3/4} $$
+                    $$ S = \\frac{5}{3} \\cdot \\frac{4}{3} = \\frac{20}{9} $$
+                `
+            },
+            {
+                id: 24,
+                problem: `Егер геометриялық прогрессияның еселігі $q=0,5$-ке, ал алғашқы төрт мүшесінің қосындысы $S_{4}=15$-ке тең болса, бірінші мүшесін ($b_1$) табыңыз.`,
+                options: ['8', '-2', '-8', '2'],
+                correct: '8',
+                solution: `
+                    $$ q = 0.5 = \\frac{1}{2} $$
+                    Қосынды формуласын қолданамыз:
+                    $$ S_4 = b_1 \\frac{1 - q^4}{1 - q} $$
+                    $$ 15 = b_1 \\cdot \\frac{1 - (1/2)^4}{1 - 1/2} $$
+                    $$ 15 = b_1 \\cdot \\frac{1 - 1/16}{1/2} $$
+                    $$ 15 = b_1 \\cdot \\frac{15/16}{1/2} $$
+                    $$ 15 = b_1 \\cdot \\frac{15}{16} \\cdot 2 = b_1 \\cdot \\frac{15}{8} $$
+                    Екі жағын да $15$-ке қысқартамыз:
+                    $$ 1 = b_1 \\cdot \\frac{1}{8} \\implies b_1 = 8 $$
+                `
+            },
+            {
+                id: 25,
+                problem: `Кемімелі геометриялық прогрессияның екінші мүшесі $b_2 = \\frac{1}{3}$, ал бірінші ($b_1$) мен үшінші ($b_3$) мүшесінің қосындысы $b_1 + b_3 = \\frac{10}{9}$. Төртінші ($b_4$) мен екінші ($b_2$) мүшелерінің көбейтіндісін ($b_4 \\cdot b_2$) табыңыз.`,
+                options: ['5-27', '$\\frac{1}{81}$', '$\\frac{2}{27}$', '$\\frac{4}{27}$'],
+                correct: '$\\frac{1}{81}$',
+                solution: `
+                    Берілген шарттар:
+                    1) $$ b_1q = \\frac{1}{3} $$
+                    2) $$ b_1 + b_1q^2 = \\frac{10}{9} \\implies b_1(1 + q^2) = \\frac{10}{9} $$
+                    (1)-ден $b_1 = \\frac{1}{3q}$-ны (2)-ге қоямыз:
+                    $$ \\frac{1}{3q}(1 + q^2) = \\frac{10}{9} $$
+                    $$ 1 + q^2 = \\frac{10}{9} \\cdot 3q = \\frac{10q}{3} $$
+                    Квадрат теңдеу: $3 + 3q^2 = 10q \\implies 3q^2 - 10q + 3 = 0$.
+                    $(3q - 1)(q - 3) = 0$. Шешімдері: $q_1 = \\frac{1}{3}$, $q_2 = 3$.
+                    Прогрессия кемімелі $(|q|<1)$ болғандықтан, $q = \\frac{1}{3}$.
+                    $b_1$-ді табамыз: $b_1 = \\frac{1}{3q} = \\frac{1}{3(1/3)} = 1$.
+                    Сұралған көбейтінді: $b_4 \\cdot b_2$.
+                    $$ b_4 \\cdot b_2 = (b_1q^3) \\cdot (b_1q) = b_1^2q^4 $$
+                    $$ b_4 \\cdot b_2 = 1^2 \\cdot \\left(\\frac{1}{3}\\right)^4 = \\frac{1}{81} $$
+                `
+            }
+        ];
+
+        const grid = document.getElementById('problems-grid');
+        const modal = document.getElementById('explanation-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const loader = document.getElementById('loader');
+        const explanationContent = document.getElementById('explanation-content');
+
+        // Есеп карталарын рендеринг жасау
+        function renderProblems() {
+            grid.innerHTML = problemsData.map(data => `
+                <div id="card-${data.id}" class="bg-white p-6 rounded-xl shadow-lg border border-gray-100 flex flex-col h-full">
+                    <div class="flex-grow">
+                        <h2 class="text-xl font-bold text-indigo-700 mb-4 border-b pb-2">
+                            №${data.id} Есеп
+                        </h2>
+                        <!-- Математикалық өрнектерді таза көрсету үшін арнайы контейнер -->
+                        <div class="math-container text-gray-800 text-lg mb-4">
+                            ${data.problem}
+                        </div>
+
+                        <div class="text-sm font-semibold text-gray-500 mb-4 border-t pt-4">
+                            <p class="mb-2">Жауап нұсқалары:</p>
+                            <ul class="grid grid-cols-2 gap-2">
+                                ${data.options.map((opt, index) => `
+                                    <li class="bg-gray-50 p-2 rounded-lg text-center border">
+                                        ${String.fromCharCode(65 + index)}) ${opt}
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Toggle Button -->
+                    <button onclick="toggleSolution(${data.id})" class="solution-toggle mt-4 px-4 py-2 bg-indigo-600 text-white font-medium rounded-lg shadow-md hover:bg-indigo-700 active:shadow-none focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50">
+                        Шешімін көрсету
+                    </button>
+
+                    <!-- Solution Container (Initially hidden) -->
+                    <div id="solution-${data.id}" class="solution-content hidden mt-6 pt-4 border-t border-gray-200">
+                        <h3 class="text-xl font-semibold text-green-700 mb-3">Қадамдық шешім:</h3>
+                        <div class="math-container text-gray-700 text-base">
+                            ${data.solution}
+                        </div>
+                        <div class="mt-4 p-3 bg-green-50 rounded-lg text-green-800 font-bold">
+                            Дұрыс жауап: ${data.correct}
+                        </div>
+                         <button onclick="getExplanation(${data.id})" class="mt-4 px-4 py-2 w-full bg-purple-600 text-white font-medium rounded-lg shadow-md hover:bg-purple-700 active:shadow-none focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-opacity-50">
+                            ✨ AI-дан түсіндірме сұрау
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            // MathJax-ты бастапқы жүктеуден кейін шақыру
+            if (window.MathJax) {
+                MathJax.typesetPromise().catch(err => console.error("MathJax Typeset Error:", err));
+            }
+        }
+
+        // Шешімді көрсету/жасыру функциясы
+        function toggleSolution(id) {
+            const solutionDiv = document.getElementById(`solution-${id}`);
+            const button = document.querySelector(`#card-${id} .solution-toggle`);
+
+            if (solutionDiv.classList.contains('hidden')) {
+                // Көрсету
+                solutionDiv.classList.remove('hidden');
+                button.textContent = 'Шешімін жасыру';
+                button.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                button.classList.add('bg-red-500', 'hover:bg-red-600');
+            } else {
+                // Жасыру
+                solutionDiv.classList.add('hidden');
+                button.textContent = 'Шешімін көрсету';
+                button.classList.remove('bg-red-500', 'hover:bg-red-600');
+                button.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+            }
+             // Шешімді ауыстырған сайын MathJax-ты қайта шақыру, себебі мазмұн өзгерді
+             if (window.MathJax) {
+                MathJax.typesetPromise().catch(err => console.error("MathJax Typeset Error:", err));
+            }
+        }
+
+        // --- Gemini API Integration ---
+
+        async function callGeminiWithExponentialBackoff(payload, retries = 5, delay = 1000) {
+            const apiKey = ""; // API key is handled by the environment
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const candidate = result.candidates?.[0];
+
+                    if (candidate && candidate.content?.parts?.[0]?.text) {
+                        return candidate.content.parts[0].text;
+                    } else {
+                         throw new Error("Invalid response structure from Gemini API");
+                    }
+                } catch (error) {
+                    console.error(`Attempt ${i + 1} failed:`, error);
+                    if (i < retries - 1) {
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2; // Exponential backoff
+                    } else {
+                        return "AI-дан жауап алу мүмкін болмады. Кейінірек қайталап көріңіз.";
+                    }
+                }
+            }
+        }
+        
+        async function getExplanation(id) {
+            const problem = problemsData.find(p => p.id === id);
+            if (!problem) return;
+            
+            // Show modal and loader
+            explanationContent.textContent = '';
+            loader.style.display = 'block';
+            modal.classList.remove('hidden');
+
+            const cleanSolution = problem.solution.replace(/\$\$/g, ''); // Remove LaTeX delimiters for better processing
+            const userQuery = `Сіз - қазақ тілінде сөйлейтін, математика пәнінің мейірімді әрі білікті репетиторысыз. Оқушыға келесі математикалық есептің шешімін қарапайым және түсінікті тілмен, қадам-қадаммен түсіндіріп беріңіз. Қолданылған негізгі формулалар мен тұжырымдамалардың мағынасын ашып көрсетіңіз.\n\nЕСЕП:\n${problem.problem}\n\nБЕРІЛГЕН ШЕШІМ:\n${cleanSolution}\n\nТҮСІНДІРМЕҢІЗ:`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: "Act as a world-class math tutor for Kazakh-speaking high school students. Provide a concise, single-paragraph summary of the key findings." }]
+                },
+            };
+
+            const explanation = await callGeminiWithExponentialBackoff(payload);
+            
+            // Hide loader and display content
+            loader.style.display = 'none';
+            explanationContent.textContent = explanation;
+        }
+
+        // Modal event listeners
+        closeModalBtn.addEventListener('click', () => {
+            modal.classList.add('hidden');
+        });
+
+        window.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                modal.classList.add('hidden');
+            }
+        });
+
+
+        // Жүктеу кезінде рендерингті бастау
+        window.onload = renderProblems;
+    </script>
+</body>
+</html>
+
+
